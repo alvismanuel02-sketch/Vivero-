@@ -321,6 +321,50 @@
   .grid.porclon .pt.vacia{font-size:10px}
   .clon-badge.sel{outline:2px solid var(--accent);outline-offset:1px}
   .clon-badge[data-cl]{cursor:pointer}
+  .clon-badge.semilla{border-style:dashed;border-color:var(--ink)}
+  /* Inicio: inventario del mes (limpio, pocos colores) */
+  .inv-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 18px}
+  .inv-tit{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .inv-tit h2{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;margin:0}
+  .inv-sub{color:var(--muted);font-size:13px}
+  .inv-acc{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .inv-acc select.tb{width:auto;min-width:170px;flex:0 0 auto}
+  .inv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .inv-tile{background:var(--panel);border-radius:14px;padding:18px 18px 16px;min-height:200px;display:flex;flex-direction:column}
+  .inv-tile .l{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;color:#e0a06a}
+  .inv-tile .n{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:52px;line-height:1;margin-top:auto;letter-spacing:-.02em;padding-top:14px}
+  .inv-tile .s{font-size:13px;color:var(--muted);margin-top:8px}
+  .inv-tile .v{font-size:12.5px;color:var(--muted);margin-top:3px} .inv-tile .v b{color:var(--ink);font-weight:600}
+  .inv-tile.campo{background:#ece7d7;color:#1f3a2e} .inv-tile.campo .l{color:#b8622a}
+  .inv-tile.campo .s,.inv-tile.campo .v{color:#55625a} .inv-tile.campo .v b{color:#1f3a2e}
+  .inv-res{font-size:14.5px;color:#c9c4b4;margin:18px 2px 20px;line-height:1.6} .inv-res b{color:var(--ink)}
+  details.inv-fold{border-top:1px solid #26352a} details.inv-fold:last-of-type{border-bottom:1px solid #26352a}
+  details.inv-fold summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:12px;padding:14px 4px;flex-wrap:wrap}
+  details.inv-fold summary::-webkit-details-marker{display:none}
+  details.inv-fold summary b{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15.5px}
+  details.inv-fold summary span{color:var(--muted);font-size:12.5px}
+  details.inv-fold summary::after{content:'Ver ▾';margin-left:auto;color:var(--accent);font-size:12.5px}
+  details.inv-fold[open] summary::after{content:'Ocultar ▴'}
+  .inv-tabla{overflow-x:auto;padding:0 2px 16px}
+  .inv-tabla table{min-width:520px} .inv-tabla th,.inv-tabla td{text-align:right;white-space:nowrap}
+  .inv-tabla th:first-child,.inv-tabla td:first-child{text-align:left}
+  .inv-tabla td.z,.inv-tabla td.m{color:var(--muted)} .inv-tabla tr.tot td{font-weight:700}
+  .inv-tabla .nota{font-size:12px;color:var(--muted);margin-top:8px}
+  .inv-nota{font-size:11.5px;color:var(--muted2);margin-top:18px;line-height:1.5}
+  @media (max-width:820px){
+    .inv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .inv-tile{min-height:150px;padding:14px} .inv-tile .n{font-size:38px} .inv-tile .l{font-size:17px}
+    .inv-acc{margin-left:0;width:100%}
+  }
+  /* ficha del punto: condiciones para "en desarrollo" y causa de muerte */
+  [hidden]{display:none!important}
+  .d-cond{margin-top:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .d-cond-t{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .d-cond label.chk{display:flex;align-items:center;gap:9px;font-size:13.5px;padding:5px 0;margin:0;color:var(--ink);text-transform:none;letter-spacing:0;cursor:pointer}
+  .d-cond label.chk input{width:18px;height:18px;accent-color:#3fa64a;margin:0}
+  #d-causas{display:flex;flex-wrap:wrap;gap:6px}
+  #d-causas button{font-size:12.5px;padding:6px 11px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-family:inherit}
+  #d-causas button.sel{background:var(--muerta);border-color:var(--muerta);color:#fff;font-weight:600}
   .pt.atenuado{opacity:.18}
   .pt.delclon{box-shadow:0 0 0 2px var(--accent) inset}
   @media print{
@@ -368,17 +412,16 @@
 
     <!-- ══════════ INICIO ══════════ -->
     <section class="modulo active" id="mod-inicio">
-      <div class="toolbar">
-        <span class="tlabel">Sistema</span>
-        <button class="tb" id="btn-ajustes-gen">⚙ Ajustes generales</button>
-        <div class="spacer"></div>
-        <span class="sinfo" id="inicio-resumen"></span>
+      <div class="inv-top">
+        <div class="inv-tit"><h2>Plantas vivas por etapa</h2><span class="inv-sub" id="inv-sub"></span></div>
+        <div class="inv-acc">
+          <select class="tb" id="inv-mes" aria-label="Mes"></select>
+          <button class="tb" id="inv-pdf">⬇ Informe PDF</button>
+          <button class="tb" id="inv-cerrar">Cerrar mes</button>
+          <button class="tb" id="btn-ajustes-gen" title="Ajustes generales">⚙</button>
+        </div>
       </div>
-      <div class="kpis" id="inicio-kpis"></div>
-      <div class="card">
-        <h2>Qué hay que hacer hoy</h2>
-        <div id="inicio-alertas"></div>
-      </div>
+      <div id="inv-cuerpo"></div>
     </section>
 
     <!-- ══════════ VIVERO ══════════ -->
@@ -770,9 +813,19 @@
   <div class="dhead" id="d-head"><h3 id="d-title">Punto</h3><div class="coord" id="d-coord"></div></div>
   <div class="field"><label>Estado</label>
     <div class="estados" id="d-estados">
-      <button data-e="desarrollo" title="Ya prendió: riesgo de muerte bajo">En desarrollo</button>
+      <button data-e="desarrollo" title="30 cm o más, 7 hojas o más y amarrada">En desarrollo</button>
       <button data-e="viva">Sembrada</button><button data-e="resem">Resembrada</button>
-      <button data-e="muerta">Muerta</button><button data-e="vacia">Sin sembrar</button></div></div>
+      <button data-e="muerta">Muerta</button><button data-e="vacia">Sin sembrar</button></div>
+    <div class="d-cond" id="d-cond" hidden>
+      <div class="d-cond-t">Para pasar a En desarrollo, confirma las tres condiciones:</div>
+      <label class="chk"><input type="checkbox" id="d-c30"> Mide 30 cm o más</label>
+      <label class="chk"><input type="checkbox" id="d-c7"> Tiene 7 hojas o más</label>
+      <label class="chk"><input type="checkbox" id="d-cam"> Está amarrada</label>
+    </div>
+    <div class="d-cond" id="d-causa" hidden>
+      <div class="d-cond-t">¿De qué murió? (los detalles van en la nota)</div>
+      <div id="d-causas"><button type="button" data-causa="Fusarium / hongo">Fusarium / hongo</button><button type="button" data-causa="Guadaña">Guadaña</button><button type="button" data-causa="Plaga">Plaga</button><button type="button" data-causa="Sequía">Sequía</button><button type="button" data-causa="No se sabe">No se sabe</button><button type="button" data-causa="Otra">Otra</button></div>
+    </div></div>
   <div class="field"><label>Registrar siembra</label>
     <div class="date-row" style="margin-bottom:8px"><input autocomplete="off" type="date" id="d-fecha">
       <button class="btn ghost btn-hoy" id="d-fecha-hoy">Hoy</button></div>
@@ -891,7 +944,7 @@
       <div><label>Jiffis J7c sembrados</label><input autocomplete="off" type="number" id="ls-j7c" min="0" placeholder="0"></div>
       <div><label>Jiffis Jc sembrados</label><input autocomplete="off" type="number" id="ls-jc" min="0" placeholder="0"></div>
       <div><label>Lote de destino</label><select id="ls-destino">
-        <option>Investigación 6A</option><option>Investigación 6B</option><option>Otro</option></select></div>
+        <option>Investigación 6A</option><option>Investigación 6B</option><option>Investigación 6C</option><option>Otro</option></select></div>
     </div>
     <button class="btn primary full" id="ls-add" style="margin-top:8px">+ Registrar siembra</button>
     <div id="ls-lista" style="margin-top:9px"></div>
@@ -980,7 +1033,6 @@
     </div>
     <div class="sview" id="s-datos">
       <p class="hint">Guarda o restaura una copia de los registros. Descarga la copia completa antes de cualquier cambio grande.</p>
-      <button class="btn ghost full" id="btn-todas-des" style="margin-bottom:12px">✓ Marcar todas las vivas como "en desarrollo"</button>
       <button class="btn primary full" id="btn-export" style="margin-bottom:9px">⬇ Copia completa (vivero + Investigación 6)</button>
       <div style="display:flex;gap:8px;margin-bottom:12px">
         <button class="btn ghost" id="btn-export-viv" style="flex:1">⬇ Solo vivero</button>
@@ -1058,7 +1110,7 @@ const REFRESH_SEG = 40;
 
 const USE_SHEET = !!sb;
 const KEY = 'sistema-propagacion-v1';
-const CFG_DEF={colores:{desarrollo:'#3fa64a',viva:'#e2a83f',resem:'#e2a83f',muerta:'#cd5a3a',vacia:'#8a3a2a'},
+const CFG_DEF={colores:{desarrollo:'#3fa64a',viva:'#e2a83f',resem:'#e2a83f',muerta:'#cd5a3a',vacia:'#5b665d'},
   ptSize:26, mostrarNum:true, guia:true, surcos:null,
   nombreLote:'Investigación 6',
   dur:{tunel:21,endure:7,polis:14},
@@ -1141,6 +1193,79 @@ function corregir6B(){
   cfg.fix6B=true; pend.cfg=true; guardarLocal();
   return (vac||sem)?{vac,sem}:null;
 }
+/* Investigación 6C (reporte de estado del 28/11/2026): 37 surcos, 1.114 puntos, un clon por surco.
+   S1 arriba, S37 abajo. Por dentro se numeran desde el 200 (S1 = 200 … S37 = 236)
+   para que los puntos (surco-punto) nunca choquen con los de 6A ni 6B.
+   El surco 22 es el testigo: clon 4 de semilla. */
+const PUNTOS_6C=[6,10,16,16,18,22,24,25,25,29,29,31,31,20,21,29,36,44,52,53,
+                 52,53,52,49,46,42,41,38,33,32,25,24,23,21,19,15,12];
+const CLON_6C=['1','4','5','6','11','20','26','1','4','5','6','11','20','26','1','4','5','11','20','26',
+               '6','4 semilla','4','20','1','5','6','11','26','1','4','5','6','11','20','26','1'];
+/* estado de cada surco sembrado según el reporte del 28/11/2026.
+   hasta = último punto sembrado (los de ahí en adelante están sin sembrar; si falta, está todo sembrado).
+   muertas y des (en desarrollo) son rangos de puntos; el resto de lo sembrado está viva. */
+const ESTADO_6C={
+  2:{muertas:'8'},
+  4:{muertas:'5-7,10-11,14-15'},
+  5:{hasta:11, muertas:'4,7,9-10'},
+  9:{muertas:'1-2,19'},
+  11:{muertas:'5,7,9,11,22,26'},
+  16:{muertas:'15-16,19,25'},
+  21:{muertas:'4,17,26-27,40-41,46-47,50-51', des:'22-24'},
+  22:{hasta:33, muertas:'26,29'},
+  23:{muertas:'3,15,24,52', des:'1-2,4-5,7-14,16,18-20,22-23,26-27,41,43-45'},
+  24:{muertas:'21,37,45', des:'1-5,8,10-14,16-17,19-20,23,27,30-31,42'},
+  31:{muertas:'1-4,6-7,9,24'}
+};
+const esSemilla=c=>/semilla/i.test(String(c||''));
+/* '1-3,7' → [1,2,3,7] */
+function listaRango(t){
+  const out=[]; String(t||'').split(',').forEach(x=>{ x=x.trim(); if(!x) return;
+    const m=x.split('-').map(v=>parseInt(v,10)); const a=m[0], b=m.length>1?m[1]:m[0];
+    for(let i=a;i<=b;i++) out.push(i); });
+  return out;
+}
+/* estado inicial de un punto de 6C: 'vacia', 'viva', 'desarrollo' o 'muerta' */
+function estadoInicial6C(sv,p){
+  const e=ESTADO_6C[sv]; if(!e) return 'vacia';
+  if(e.hasta && p>e.hasta) return 'vacia';
+  if(listaRango(e.muertas).indexOf(p)>-1) return 'muerta';
+  if(listaRango(e.des).indexOf(p)>-1) return 'desarrollo';
+  return 'viva';
+}
+/* Crea 6C una sola vez. Solo con la base recién leída (así un celular con datos
+   viejos guardados no lo crea por su cuenta), y nunca toca un punto que ya exista. */
+function crear6C(){
+  if(!cfg) return null;
+  if(USE_SHEET && !cargaServidorOK) return null;
+  cfg.surcos=cfg.surcos||[];
+  if(cfg.surcos.some(su=>loteDe(su)==='6C' || su.n>=200)) return null;   // ya existe
+  cfg.surcos.forEach(su=>{ if(!su.lote) su.lote='6A'; });
+  PUNTOS_6C.forEach((tot,i)=>{
+    cfg.surcos.push({n:200+i, total:tot, lote:'6C', asign:[{clon:CLON_6C[i], r:'1-'+tot}]});
+  });
+  buildIndex();
+  const cuenta={viva:0,desarrollo:0,muerta:0,vacia:0};
+  const ts=nowStamp();
+  const NOM={viva:'Viva',desarrollo:'En desarrollo',muerta:'Muerta'};
+  const ORIGEN='reporte de Investigación 6C del 28/11/2026';
+  PUNTOS_6C.forEach((tot,i)=>{
+    const s=200+i;
+    for(let p=1;p<=tot;p++){
+      const id=pkey(s,p); if(data.puntos[id]) continue;
+      const est=estadoInicial6C(i+1,p), sembrado=est!=='vacia';
+      const hist=[];
+      if(est==='muerta'||est==='desarrollo') hist.push({ts,txt:`Cambio de estado: Viva → ${NOM[est]} (según el ${ORIGEN})`});
+      if(sembrado) hist.push({ts,txt:`Siembra registrada al crear el mapa 6C (según el ${ORIGEN}; fecha por confirmar)`});
+      data.puntos[id]={estado:est,fecha:'',sembrada:sembrado,resiembras:0,
+        resiembrasFechas:[],cosechas:[],ensayo:'',grupo:'',nota:'',hist};
+      pend.pts[id]=true; cuenta[est]++;
+    }
+  });
+  pend.cfg=true; guardarLocal();
+  return {surcos:PUNTOS_6C.length, puntos:PUNTOS_6C.reduce((a,b)=>a+b,0),
+          vivas:cuenta.viva, des:cuenta.desarrollo, muertas:cuenta.muerta, vacias:cuenta.vacia};
+}
 function migrarDuraciones(){
   if(!cfg) return;
   cfg.dur=cfg.dur||Object.assign({},DUR_DEF);
@@ -1157,7 +1282,7 @@ function configDefecto(){
   ORDEN_DEF.forEach((c,i)=>s.push({n:i+1,total:25,asign:[{clon:c,r:'1-25'}]}));
   return Object.assign({},JSON.parse(JSON.stringify(CFG_DEF)),{surcos:s});
 }
-let data={lotes:[],ensVivero:[],puntos:{},ensCampo:[],log:[],madres:[]};
+let data={lotes:[],ensVivero:[],puntos:{},ensCampo:[],log:[],madres:[],cierres:{}};
 let cfg=configDefecto();
 let pend={lotes:{},ensV:{},pts:{},ensC:{},log:[],cfg:false,delLotes:[],delEnsV:[],delEnsC:[],madres:{},delMadres:[]};
 let undoStack=[], current=null, selEstado=null, soloSurco=null, hlOn=true;
@@ -1197,7 +1322,12 @@ function migrarCfg(c){
   if(!c.colores.desarrollo) c.colores.desarrollo='#3fa64a';
   /* siembra y resiembra comparten el naranja; los vacíos van en rojo */
   if(c.colores.viva==='#5bbf62'||c.colores.viva==='#8fb3d9') c.colores.viva='#e2a83f';
-  if(c.colores.vacia==='#3d4a3c') c.colores.vacia='#8a3a2a';
+  /* "sin sembrar" pasa a gris (28/11/2026): el rojo queda solo para las muertas.
+     Se hace una vez; si después alguien elige otro color en Ajustes, se respeta. */
+  if(!c.migGris){
+    if(c.colores.vacia==='#3d4a3c'||c.colores.vacia==='#8a3a2a'||!c.colores.vacia) c.colores.vacia='#5b665d';
+    c.migGris=true; c._migGrisNueva=true;
+  }
   if(!c||!c.surcos) return c;
   c.surcos.forEach(su=>{
     if(su.asign){ su.total=su.total||su.asign.reduce((m,a)=>Math.max(m,...parseRango(a.r)),0); return; }
@@ -1221,7 +1351,10 @@ function buildIndex(){
    Cada surco pertenece a un lote. Los que no lo declaran son de 6A (los de siempre).
    Los surcos de 6B van numerados desde 100 para que los identificadores de punto
    (surco-punto) nunca choquen con los de 6A. */
-const LOTES_DEF=[{id:'6A',nombre:'Investigación 6A'},{id:'6B',nombre:'Investigación 6B'}];
+const LOTES_DEF=[{id:'6A',nombre:'Investigación 6A'},{id:'6B',nombre:'Investigación 6B'},
+                 {id:'6C',nombre:'Investigación 6C'}];
+/* primer número interno de surco de cada lote (6C va desde el 200) */
+const BASE_LOTE={'6A':0,'6B':100,'6C':200};
 const loteDe=su=>String(su.lote||'6A');
 let loteMapa='6A';                       // cuál se está viendo
 const lotesCampo=()=>{
@@ -1239,8 +1372,8 @@ const surcoNums=()=>surcosDelLote().map(s=>s.n);
 const surcoNumsTodos=()=>(cfg.surcos||[]).map(s=>s.n);
 const loteDelSurco=n=>{ const su=(cfg.surcos||[]).find(x=>x.n===n); return su?loteDe(su):'6A'; };
 /* número que se le muestra al usuario: en 6B los surcos van del 1 al 18
-   aunque por dentro estén numerados del 100 al 117 */
-const surcoVisible=n=>(n>=100 ? n-99 : n);
+   aunque por dentro estén numerados del 100 al 117; en 6C del 1 al 37 (200 a 236) */
+const surcoVisible=n=>(n>=200 ? n-199 : n>=100 ? n-99 : n);
 /* Qué se escribe dentro de cada casilla del mapa.
    En 6A el número de posición; en 6B el nombre del clon, que es lo que
    identifica la planta, porque ahí los clones no siguen el orden del surco. */
@@ -1399,22 +1532,38 @@ function aggClonCampo(){
 function ultimaCosecha(pt){ const co=pt.cosechas||[]; let u=null; co.forEach(c=>{ if(c.f&&(!u||c.f>u))u=c.f; }); return u; }
 
 /* ---------- almacenamiento ---------- */
+/* La base entrega como máximo 1.000 filas por consulta. Con Investigación 6C hay más
+   de 1.000 puntos, así que se leen por páginas, en orden, hasta que no llegue nada más.
+   Leer solo la primera página haría que faltaran puntos (y la app los inventaría). */
+async function leerTodo(tabla){
+  const T=1000, out=[];
+  for(let i=0; i<200000; ){
+    const r=await sb.from(tabla).select('*').order('id').range(i,i+T-1);
+    if(r.error) return {data:null,error:r.error};
+    const filas=r.data||[];
+    if(!filas.length) break;
+    out.push(...filas); i+=filas.length;
+  }
+  return {data:out,error:null};
+}
 const sheet={
   async load(){
-    const [pu,lo,ev,ec,hi,cf,cm] = await Promise.all([
-      sb.from('puntos').select('*'),
-      sb.from('lotes').select('*'),
+    const [pu,lo,ev,ec,hi,cf,cm,ci] = await Promise.all([
+      leerTodo('puntos'),
+      leerTodo('lotes'),
       sb.from('ensayos_vivero').select('*'),
       sb.from('ensayos_campo').select('*'),
       sb.from('historial').select('*').order('row_id',{ascending:false}).limit(900),
       sb.from('config').select('valor').eq('id','mapa').maybeSingle(),
-      sb.from('clones_madres').select('*')
+      sb.from('clones_madres').select('*'),
+      sb.from('config').select('id,valor').like('id','cierre-%')
     ]);
     const err = pu.error||lo.error||ev.error||ec.error||hi.error||cf.error;
     if(err) throw err;
     return { puntos:pu.data||[], lotes:lo.data||[], ensVivero:ev.data||[],
       ensCampo:ec.data||[], log:hi.data||[], cfg:cf.data?cf.data.valor:null,
-      madres:(cm&&!cm.error)?(cm.data||[]):[] };
+      madres:(cm&&!cm.error)?(cm.data||[]):[],
+      cierres:(ci&&!ci.error)?parseCierres(ci.data):null };
   },
   async push(action,payload){
     let res;
@@ -1457,6 +1606,8 @@ const sheet={
     else if(action==='delLog')        res=await sb.from('historial').delete().eq('t',String(payload.t));
     else if(action==='updLog')        res=await sb.from('historial').update({detalle:payload.detalle}).eq('t',String(payload.t));
     else if(action==='saveCfg')       res=await sb.from('config').upsert(payload,{onConflict:'id'});
+    else if(action==='saveCierre')    res=await sb.from('config').upsert({id:'cierre-'+payload.mes,valor:JSON.stringify(payload)},{onConflict:'id'});
+    else if(action==='delCierre')     res=await sb.from('config').delete().eq('id','cierre-'+payload.mes);
     else return;
     if(res && res.error) throw res.error;
   }
@@ -1583,7 +1734,7 @@ async function doFlush(){
     while(pend.delEnsV.length){ await sheet.push('delEnsVivero',{nombre:pend.delEnsV[0]}); pend.delEnsV.shift(); }
     while(pend.delEnsC.length){ await sheet.push('delEnsCampo',{nombre:pend.delEnsC[0]}); pend.delEnsC.shift(); }
     if(pend.log.length){ await sheet.push('addLog',pend.log.slice()); pend.log.length=0; }
-    if(pend.cfg){ await sheet.push('saveCfg',{id:'mapa',valor:JSON.stringify(cfg)}); pend.cfg=false; }
+    if(pend.cfg){ await sheet.push('saveCfg',{id:'mapa',valor:JSON.stringify(cfg,(k,v)=>k.charAt(0)==='_'?undefined:v)}); pend.cfg=false; }
     await guardarLocal();
   }catch(e){ console.error('sync',e); }
   flushing=false; setConn();
@@ -1699,16 +1850,21 @@ async function load(){
         cargaServidorOK=true;
         if((srv.log||[]).length) data.log=srv.log;
         if(!Object.keys(pend.madres||{}).length) data.madres=parseMadres(srv.madres);
+        if(srv.cierres) data.cierres=srv.cierres;
       }
     }catch(e){ console.error(e); }
   }
   /* sin datos aquí y sin poder leer la nube: NO se arma un mapa en blanco */
   if(!teniaLocal && ((USE_SHEET && !cargaServidorOK) || SIN_LIBRERIA)){ errorDeCarga(); return; }
   migrarDuraciones();
+  /* el cambio a gris se guarda en la nube una vez */
+  if(cfg._migGrisNueva){ delete cfg._migGrisNueva; if(cargaServidorOK) pend.cfg=true; }
   const n6b=crear6B();
   if(n6b) logEvent('mapa',null,`Investigación 6B creada: 18 surcos, ${n6b} puntos`);
   const nc=clonar6B();
   if(nc) logEvent('mapa',null,`Clones asignados en ${nc} surco(s) de Investigación 6B`);
+  const n6c=crear6C();
+  if(n6c) logEvent('mapa',null,`Investigación 6C creada: ${n6c.surcos} surcos, ${n6c.puntos} puntos · ${n6c.vivas} vivas, ${n6c.des} en desarrollo, ${n6c.muertas} muertas, ${n6c.vacias} sin sembrar (reporte del 28/11/2026)`);
   migrarVerdeADesarrollo();
   const nm=sembrarMadresDef();
   if(nm) logEvent('madre',null,'Plantas madre iniciales: '+nm);
@@ -1749,6 +1905,7 @@ async function refrescar(){
     data.ensCampo=parseEnsCampo(srv.ensCampo); data.puntos=parsePuntos(srv.puntos);
     if((srv.log||[]).length) data.log=srv.log;
     if(!Object.keys(pend.madres||{}).length) data.madres=parseMadres(srv.madres);
+    if(srv.cierres) data.cierres=srv.cierres;
     sembrarFaltantes(); await guardarLocal(); renderAll();
   }catch(e){}
 }
@@ -1882,7 +2039,7 @@ function siembrasDe(l){
 }
 /* Recorre la historia del lote en orden y dice qué queda HOY en el vivero.
    La entrada a una etapa o un conteo fijan lo que hay; una siembra le resta. */
-function estadoLote(l){
+function estadoLote(l,hasta){
   const ev=[];
   const R=o=>({bolsa:ent(o.bolsa),j7c:ent(o.j7c),jc:ent(o.jc)});
   const entrada=(clave,f,etapa)=>{
@@ -1900,6 +2057,8 @@ function estadoLote(l){
   if(!cs.some(esSiembra)) siembrasDe(l).forEach(x=>             // siembra de lotes viejos
     ev.push({f:String(x.f||''),rk:2,i:0,tipo:'siembra',r:R(x),total:totSiembra(x)}));
   ev.sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:((a.rk-b.rk)||(a.i-b.i)));
+  /* con fecha: solo lo registrado hasta ese día (para el inventario de un corte) */
+  if(hasta){ for(let k=ev.length-1;k>=0;k--) if(ev[k].f>hasta) ev.splice(k,1); }
   let st={bolsa:0,j7c:0,jc:0,total:0,det:false}, etapa='tunel', f='', sembradas=0, nS=0,
       ultS='', ultCero=null, dato=false;
   ev.forEach(e=>{
@@ -2084,58 +2243,339 @@ function prepararTarjetas(){
     hacerPlegable(c, abre);
   });
 }
-function renderInicio(){
-  const tv=totalesViv(), cc=countsCampo();
-  document.getElementById('inicio-kpis').innerHTML=`
-    <div class="kpi"><div class="n" style="color:var(--viva)">${cc.vivas}</div><div class="l">Vivas en Investigación 6</div>
-      <div class="d">${cc.superv}% de supervivencia</div></div>
-    <div class="kpi"><div class="n" style="color:var(--desarrollo)">${cc.desarrollo}</div>
-      <div class="l">En desarrollo</div><div class="d">${cc.pctDes}% de las vivas ya prendieron</div></div>
-    <div class="kpi"><div class="n">${clonesVivosCampo()}</div><div class="l">Clones con plantas vivas</div>
-      <div class="d">de ${totalPuntos()} puntos</div></div>
-    <div class="kpi"><div class="n" style="color:var(--resem)">${cc.resem}</div><div class="l">Puntos resembrados</div>
-      <div class="d">${cc.resiembrasTotal} resiembra(s) en total</div></div>
-    <div class="kpi"><div class="n" style="color:var(--muerta)">${cc.muerta}</div><div class="l">Muertas</div>
-      <div class="d">de ${cc.sembradas} sembradas</div></div>`;
-  const base=tv.cont||1;
-  const et=[['Estacas a túnel','var(--tunel)',tv.cont,null],
-    ['Casa endurecimiento','var(--endure)',tv.jCE,pct(tv.jCE,tv.cont)],
-    ['Polisombra','var(--polis)',tv.pPolis,pct(tv.pPolis,tv.jCE)],
-    ['Sembradas en campo','var(--campo)',tv.pCampo,pct(tv.pCampo,tv.pPolis)],
-    ['Vivas en Inv. 6','var(--viva)',cc.vivas,null]];
-  /* el embudo se movió al reporte "Del vivero al campo" (Vivero → Reportes) */
-  /* ── Qué hay que hacer hoy ── */
-  const pasan=(typeof lotesListosEtapa==='function'?lotesListosEtapa():[]).filter(x=>x.listo);
-  const sinConteo=data.lotes.filter(l=>{
-    if(!enVivero(l)) return false;
-    const cs=conteosViv(l); if(!cs.length) return true;
-    const u=cs.slice().sort((a,b)=>String(b.f||'').localeCompare(String(a.f||'')))[0];
-    const d=diasDesde(u.f); return d!==null && d>7;          // más de una semana
+/* ═══════════ INVENTARIO DEL MES (Inicio e informe PDF) ═══════════
+   Lo acordado con el equipo de investigación el 28/11/2026:
+   · biofábrica: plantas vivas en túnel, endurecimiento y polisombra (1 contenedor vivo = 1 planta),
+     su parte del vivero y la variación del mes = (cierre − día 1) ÷ día 1
+   · campo: plantas vivas y en desarrollo por lote
+   · estacas clonadas en el mes (las que entraron a túnel)
+   Solo clones élite. Un mes cerrado queda fijo: sus cifras no cambian aunque después
+   se corrija un registro viejo. */
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MESES_C=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const hoyLocal=()=>{ const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const nombreMes=m=>MESES[+m.slice(5,7)-1]+' '+m.slice(0,4);
+const capi=t=>String(t).charAt(0).toUpperCase()+String(t).slice(1);
+const fCorta=f=>(+f.slice(8,10))+' '+MESES_C[+f.slice(5,7)-1];
+const fLarga=f=>(+f.slice(8,10))+' de '+MESES[+f.slice(5,7)-1]+' de '+f.slice(0,4);
+function mesAnterior(m){ let y=+m.slice(0,4), mo=+m.slice(5,7)-1; if(mo<1){ mo=12; y--; } return y+'-'+String(mo).padStart(2,'0'); }
+function finDeMes(m){ const d=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate(); return m+'-'+String(d).padStart(2,'0'); }
+const esElite=l=>tipoDe(l)==='Clon élite';
+const ETAPAS_INV=[['tunel','Túnel'],['ce','Endurecimiento'],['polis','Polisombra']];
+const nf=x=>Math.round(num(x)).toLocaleString('es-CO');
+const pc1=v=>v.toFixed(1).replace('.',',');
+const etiqClonInv=c=>c==='I6'?'Sin número (I6)':'Clon '+c;
+const ordenClon=(a,b)=>{ const x=parseInt(a,10), y=parseInt(b,10);
+  if(isNaN(x)&&isNaN(y)) return String(a).localeCompare(String(b)); if(isNaN(x)) return 1; if(isNaN(y)) return -1; return x-y; };
+function varTxt(a,b){
+  a=a==null?null:num(a); b=num(b);
+  if(a===null) return '—';
+  if(!(a>0)) return b>0?'nuevo':'—';
+  const v=(b-a)/a*100; return (v>=0?'+':'−')+pc1(Math.abs(v))+' %';
+}
+/* Línea base de noviembre: el informe entregado con corte al 1/11/2026.
+   Funciona como el cierre de octubre (el inicio de noviembre) y no se puede reabrir. */
+const LINEA_BASE={'2026-10':{mes:'2026-10',corte:'2026-11-01',origen:'informe',
+  nota:'Línea base: informe con corte al 1 de noviembre de 2026',
+  bio:{tunel:1006,ce:68,polis:88},
+  porClon:{'1':[5,0,2],'2':[0,0,1],'3':[0,0,5],'4':[358,29,19],'5':[15,0,3],'6':[121,15,5],'7':[0,0,3],
+    '8':[4,0,0],'10':[4,0,2],'11':[39,0,3],'16':[7,0,2],'20':[86,0,25],'21':[179,8,6],'22':[36,6,8],
+    '23':[13,4,0],'25':[0,3,1],'26':[102,3,3],'27':[13,0,0],'I6':[24,0,0]},
+  campo:{'6A':{vivas:361},'6B':{vivas:115}}, estacas:null}};
+function parseCierres(rows){
+  const o={};
+  (rows||[]).forEach(r=>{ let v=r.valor; if(typeof v==='string'){ try{ v=JSON.parse(v); }catch(x){ v=null; } }
+    const m=String(r.id||'').replace(/^cierre-/,''); if(v && /^\d{4}-\d{2}$/.test(m)) o[m]=v; });
+  return o;
+}
+const cierreDe=m=>(data.cierres||{})[m]||LINEA_BASE[m]||null;
+/* plantas vivas en el vivero a una fecha, por etapa y por clon */
+function bioEnFecha(h){
+  const o={bio:{tunel:0,ce:0,polis:0},porClon:{}};
+  data.lotes.forEach(l=>{
+    if(!esElite(l)) return;
+    const st=estadoLote(l,h); if(st.cerrado||!(st.total>0)) return;
+    const k=ETAPAS_INV.findIndex(e=>e[0]===st.etapa); if(k<0) return;
+    const t=Math.round(st.total); o.bio[st.etapa]+=t;
+    const c=normClon(l.clon); (o.porClon[c]=o.porClon[c]||[0,0,0])[k]+=t;
   });
-  const listos=puntosListosCorte().length;
-  const sinSemb=cc.sinSembrar;
-  const sinConfirmar=Object.values(data.puntos).filter(p=>p.estado==='viva').length;
-
-  const T=[
-    {n:pasan.length, ic:'📦', tx:`<b>${pasan.length} lote(s)</b> ya cumplieron su etapa y deben pasar a la siguiente`,
-     ir:()=>{ irAModulo('vivero'); irATab('vivero','v-panel'); }},
-    {n:sinConteo.length, ic:'🔢', tx:`<b>${sinConteo.length} lote(s)</b> llevan más de una semana sin conteo`,
-     ir:()=>{ irAModulo('vivero'); irATab('vivero','v-registro'); }},
-    {n:listos, ic:'✂', tx:`<b>${listos} planta(s) madre</b> llevan ${dCorte()} días o más sin cosechar varetas`,
-     ir:()=>{ irAModulo('campo'); irATab('campo','c-jardin'); }},
-    {n:sinSemb, ic:'🌱', tx:`<b>${sinSemb} punto(s)</b> del mapa todavía no tienen siembra registrada`,
-     ir:()=>{ irAModulo('campo'); irATab('campo','c-mapa'); }},
-    {n:sinConfirmar, ic:'🟩', tx:`<b>${sinConfirmar} planta(s)</b> vivas sin confirmar si ya prendieron`,
-     ir:()=>{ irAModulo('campo'); irATab('campo','c-mapa'); }}
-  ].filter(x=>x.n>0);
-
-  const cont=document.getElementById('inicio-alertas');
-  cont.innerHTML = T.length
-    ? T.map((x,i)=>`<div class="tarea" data-tarea="${i}">
-        <span class="ic">${x.ic}</span><span class="tx">${x.tx}</span><span class="go">›</span></div>`).join('')
-    : '<div class="tarea ok"><span class="ic">✓</span><span class="tx">Todo al día. No hay pendientes.</span></div>';
-  cont.querySelectorAll('[data-tarea]').forEach(d=>
-    d.addEventListener('click',()=>T[+d.dataset.tarea].ir()));
+  return o;
+}
+/* estado de un punto a una fecha, según su historial (el registro más nuevo va primero) */
+const EST_TXT={'viva':'viva','sembrada':'viva','resembrada':'resem','muerta':'muerta','vacía':'vacia',
+  'vacia':'vacia','sin sembrar':'vacia','en desarrollo':'desarrollo'};
+function eventosPunto(pt){
+  return (pt.hist||[]).map((h,i)=>{
+    const tx=String(h.txt||''); let res=null, frm=null;
+    const m=tx.match(/^Cambio de estado:\s*(.+?)\s*→\s*(.+)$/);
+    if(m){ frm=EST_TXT[m[1].trim().toLowerCase()]||null;
+           res=EST_TXT[m[2].replace(/\s*\(.*$/,'').trim().toLowerCase()]||null; }
+    else if(/^Siembra/.test(tx)){ res='viva'; frm='vacia'; }
+    else if(/^Resiembra/.test(tx)){ res='resem'; frm='muerta'; }
+    if(!res) return null;
+    let f=null; const mf=tx.match(/fecha:\s*(\d{2})\/(\d{2})\/(\d{4})/);
+    if(mf) f=mf[3]+'-'+mf[2]+'-'+mf[1];
+    else { const mt=String(h.ts||'').match(/^(\d{2})\/(\d{2})\/(\d{2,4})/);
+      if(mt) f=(mt[3].length===2?'20'+mt[3]:mt[3])+'-'+mt[2]+'-'+mt[1]; }
+    return f?{f,i,res,frm}:null;
+  }).filter(Boolean);
+}
+function estadoPuntoEn(pt,h){
+  if(h>=hoyLocal()) return pt.estado;            // hoy: el estado actual
+  const ev=eventosPunto(pt); if(!ev.length) return pt.estado;
+  let ult=null, pri=ev[0];
+  ev.forEach(e=>{
+    if(e.f<=h && (!ult || e.f>ult.f || (e.f===ult.f && e.i<ult.i))) ult=e;
+    if(e.f<pri.f || (e.f===pri.f && e.i>pri.i)) pri=e;
+  });
+  return ult ? ult.res : (pri.frm||pt.estado);   // antes del primer registro: el estado de partida
+}
+/* plantas en campo a una fecha, por lote (solo clones élite) */
+function campoEnFecha(h){
+  const o={}; lotesCampo().forEach(lt=>o[lt.id]={vivas:0,des:0,muertas:0,vacias:0,puntos:0});
+  surcoNumsTodos().forEach(s=>{
+    const lt=o[loteDelSurco(s)]; if(!lt) return;
+    for(let p=1;p<=ptsDe(s);p++){
+      const c=clonForPoint(s,p); if(!c || normClon(c)==='Apodandra') continue;
+      const pt=data.puntos[pkey(s,p)]; lt.puntos++;
+      const e=pt?estadoPuntoEn(pt,h):'vacia';
+      if(e==='desarrollo'){ lt.des++; lt.vivas++; }
+      else if(e==='viva'||e==='resem') lt.vivas++;
+      else if(e==='muerta') lt.muertas++;
+      else lt.vacias++;
+    }
+  });
+  return o;
+}
+/* estacas que entraron a túnel en el mes */
+function estacasMes(m){
+  const o={total:0,lotes:0,jiffis:0,bolsas:0,porClon:{}};
+  data.lotes.forEach(l=>{
+    if(!esElite(l) || String(l.f_tunel||'').slice(0,7)!==m) return;
+    const e=estacasDe(l); o.total+=e; o.lotes++; o.jiffis+=num(l.j_tunel); o.bolsas+=num(l.b_tunel);
+    const c=normClon(l.clon); o.porClon[c]=(o.porClon[c]||0)+e;
+  });
+  return o;
+}
+/* todo lo que muestran Inicio y el informe para un mes */
+function datosMes(m){
+  const hoy=hoyLocal(), ci=cierreDe(m), base=cierreDe(mesAnterior(m));
+  const enCurso=!ci && m===hoy.slice(0,7);
+  const corte=ci?ci.corte:(enCurso?hoy:finDeMes(m));
+  let fin, ini, fuente;
+  if(ci) fin={bio:ci.bio,porClon:ci.porClon||{},campo:ci.campo||{}};
+  else { const b=bioEnFecha(corte); fin={bio:b.bio,porClon:b.porClon,campo:campoEnFecha(corte)}; }
+  if(ci && ci.inicio){ ini=ci.inicio; fuente=ci.fuenteInicio||''; }
+  else if(base){ ini={bio:base.bio,porClon:base.porClon||{},campo:base.campo||{}};
+    fuente=base.origen==='informe'?'línea base (informe con corte al 1 de noviembre)':'cierre de '+nombreMes(base.mes); }
+  else { const b=bioEnFecha(m+'-01'); ini={bio:b.bio,porClon:b.porClon,campo:campoEnFecha(m+'-01')};
+    fuente='calculado con los registros'; }
+  const est=(ci&&ci.estacas)?ci.estacas:estacasMes(m);
+  const totFin=ETAPAS_INV.reduce((t,[k])=>t+num(fin.bio[k]),0), totIni=ETAPAS_INV.reduce((t,[k])=>t+num(ini.bio[k]),0);
+  const lotes=lotesCampo().map(lt=>lt.id).filter(id=>fin.campo[id]);
+  const cv=lotes.reduce((t,id)=>t+num(fin.campo[id].vivas),0);
+  const cd=lotes.every(id=>fin.campo[id].des!=null)?lotes.reduce((t,id)=>t+num(fin.campo[id].des),0):null;
+  const cm=lotes.every(id=>fin.campo[id].muertas!=null)?lotes.reduce((t,id)=>t+num(fin.campo[id].muertas),0):null;
+  return {m, corte, enCurso, cerrado:!!ci, ci, ini, fin, fuente, dia1:m+'-01', est, totFin, totIni, lotes, cv, cd, cm};
+}
+/* ── tablas (las usan Inicio y el informe) ── */
+function filasPorClon(d){
+  const cl=[...new Set(Object.keys(d.fin.porClon).concat(Object.keys(d.ini.porClon||{})))].sort(ordenClon);
+  const filas=[], ceros=[];
+  cl.forEach(c=>{
+    const f=d.fin.porClon[c]||[0,0,0], a=(d.ini.porClon||{})[c], ti=a?a[0]+a[1]+a[2]:0, tf=f[0]+f[1]+f[2];
+    if(tf>0) filas.push({c,f,tf,ti}); else if(ti>0) ceros.push(c);
+  });
+  return {filas,ceros};
+}
+function tablaPorClon(d){
+  const {filas,ceros}=filasPorClon(d), d1=fCorta(d.dia1), cel=x=>x?`<td>${nf(x)}</td>`:'<td class="z">—</td>';
+  return `<table><thead><tr><th>Clon</th><th>Túnel</th><th>Endurecimiento</th><th>Polisombra</th>
+    <th>Total ${fCorta(d.corte)}</th><th>${d1}</th><th>Variación</th></tr></thead><tbody>`+
+    filas.map(r=>`<tr><td>${esc(etiqClonInv(r.c))}</td>${cel(r.f[0])}${cel(r.f[1])}${cel(r.f[2])}<td><b>${nf(r.tf)}</b></td>
+      <td class="m">${nf(r.ti)}</td><td>${varTxt(r.ti,r.tf)}</td></tr>`).join('')+
+    `<tr class="tot"><td>Total</td><td>${nf(d.fin.bio.tunel)}</td><td>${nf(d.fin.bio.ce)}</td><td>${nf(d.fin.bio.polis)}</td>
+      <td>${nf(d.totFin)}</td><td class="m">${nf(d.totIni)}</td><td>${varTxt(d.totIni,d.totFin)}</td></tr></tbody></table>`+
+    (ceros.length?`<div class="nota">Quedaron en 0: ${ceros.map(c=>c==='I6'?'sin número (I6)':'clon '+c).join(', ')}.</div>`:'');
+}
+function tablaCampo(d){
+  const d1=fCorta(d.dia1), v=x=>x==null?'—':nf(x);
+  const filas=d.lotes.map(id=>{ const c=d.fin.campo[id], a=(d.ini.campo||{})[id];
+    const sup=(c.muertas!=null && (num(c.vivas)+num(c.muertas))>0)?pc1(num(c.vivas)/(num(c.vivas)+num(c.muertas))*100)+' %':'—';
+    return `<tr><td>Lote ${esc(id)}</td><td>${v(c.vivas)}</td><td>${v(c.des)}</td><td>${v(c.muertas)}</td>
+      <td>${sup}</td><td class="m">${a&&a.vivas!=null?nf(a.vivas):'—'}</td><td>${a&&a.vivas!=null?varTxt(a.vivas,c.vivas):'sin dato'}</td></tr>`; }).join('');
+  const iniTot=d.lotes.reduce((t,id)=>{ const a=(d.ini.campo||{})[id]; return a&&a.vivas!=null?t+num(a.vivas):t; },0);
+  const sup=(d.cm!=null && d.cv+d.cm>0)?pc1(d.cv/(d.cv+d.cm)*100)+' %':'—';
+  return `<table><thead><tr><th>Lote</th><th>Vivas</th><th>En desarrollo</th><th>Muertas</th><th>Supervivencia</th>
+    <th>${d1}</th><th>Variación</th></tr></thead><tbody>${filas}
+    <tr class="tot"><td>Total</td><td>${nf(d.cv)}</td><td>${v(d.cd)}</td><td>${v(d.cm)}</td><td>${sup}</td>
+    <td class="m">${iniTot?nf(iniTot):'—'}</td><td></td></tr></tbody></table>`;
+}
+function listaEstacas(d){
+  return Object.keys(d.est.porClon||{}).sort((a,b)=>(d.est.porClon[b]-d.est.porClon[a])||ordenClon(a,b))
+    .map(c=>({c,n:d.est.porClon[c]}));
+}
+/* ── Inicio ── */
+let mesInicio=null;
+function mesesDisponibles(){
+  const hoy=hoyLocal().slice(0,7); let min=hoy;
+  data.lotes.forEach(l=>{ const f=String(l.f_tunel||'').slice(0,7); if(/^\d{4}-\d{2}$/.test(f) && f<min) min=f; });
+  const out=[]; for(let m=hoy; out.length<48; m=mesAnterior(m)){ out.push(m); if(m<=min) break; }
+  return out;
+}
+function renderInicio(){
+  const sel=document.getElementById('inv-mes'), cuerpo=document.getElementById('inv-cuerpo');
+  if(!sel||!cuerpo) return;
+  const meses=mesesDisponibles();
+  if(!mesInicio || meses.indexOf(mesInicio)<0) mesInicio=meses[0];
+  sel.innerHTML=meses.map(m=>`<option value="${m}"${m===mesInicio?' selected':''}>${capi(nombreMes(m))}${cierreDe(m)?' · cerrado':''}</option>`).join('');
+  const d=datosMes(mesInicio), d1=fCorta(d.dia1);
+  document.getElementById('inv-sub').textContent =
+    d.enCurso ? `${nombreMes(d.m)} · hoy ${fCorta(d.corte)} · el mes aún no cierra`
+    : d.ci && d.ci.origen==='informe' ? `${nombreMes(d.m)} · línea base (informe con corte al 1 nov)`
+    : d.cerrado ? `${nombreMes(d.m)} · cerrado el ${String(d.ci.creado||'').slice(0,8)} · corte ${fCorta(d.corte)}`
+    : `${nombreMes(d.m)} · calculado al ${fCorta(d.corte)} · mes sin cerrar`;
+  const bc=document.getElementById('inv-cerrar');
+  bc.hidden = !!(d.ci && d.ci.origen==='informe');
+  bc.textContent = d.cerrado ? 'Reabrir mes' : 'Cerrar mes';
+  const tiles=ETAPAS_INV.map(([k,nom])=>`<div class="inv-tile"><div class="l">${nom}</div>
+      <div class="n">${nf(d.fin.bio[k])}</div>
+      <div class="s">${d.totFin?Math.round(num(d.fin.bio[k])/d.totFin*100):0} % del vivero</div>
+      <div class="v">${d1}: ${nf(d.ini.bio[k])} · <b>${varTxt(d.ini.bio[k],d.fin.bio[k])}</b></div></div>`).join('')+
+    `<div class="inv-tile campo"><div class="l">Campo</div><div class="n">${nf(d.cv)}</div>
+      <div class="s">${d.lotes.map(id=>esc(id)+': '+nf(d.fin.campo[id].vivas)).join(' · ')||'sin lotes'}</div>
+      <div class="v">${d.cd!=null?`<b>${nf(d.cd)}</b> en desarrollo`:''}${(d.cm!=null&&d.cv+d.cm>0)?` · supervivencia ${pc1(d.cv/(d.cv+d.cm)*100)} %`:''}</div></div>`;
+  const est=d.est, le=listaEstacas(d);
+  cuerpo.innerHTML=`<div class="inv-grid">${tiles}</div>
+    <div class="inv-res"><b>Total en vivero: ${nf(d.totFin)} plantas</b> (${d1}: ${nf(d.totIni)} · ${varTxt(d.totIni,d.totFin)}).
+      &nbsp;·&nbsp; <b>Estacas clonadas en ${MESES[+d.m.slice(5,7)-1]}: ${nf(est.total)}</b> en ${nf(est.lotes)} lote${est.lotes===1?'':'s'} nuevo${est.lotes===1?'':'s'}.</div>
+    <details class="inv-fold"><summary><b>Inventario por clon</b><span>cuántas plantas de cada clon hay en túnel, endurecimiento y polisombra</span></summary>
+      <div class="inv-tabla">${tablaPorClon(d)}</div></details>
+    <details class="inv-fold"><summary><b>Campo por lote</b><span>vivas, en desarrollo, muertas y supervivencia</span></summary>
+      <div class="inv-tabla">${tablaCampo(d)}</div></details>
+    <details class="inv-fold"><summary><b>Estacas clonadas por clon</b><span>las que entraron a túnel en el mes</span></summary>
+      <div class="inv-tabla">${le.length?`<table><thead><tr><th>Clon</th><th>Estacas</th></tr></thead><tbody>`+
+        le.map(r=>`<tr><td>${esc(etiqClonInv(r.c))}</td><td>${nf(r.n)}</td></tr>`).join('')+
+        `<tr class="tot"><td>Total</td><td>${nf(est.total)}</td></tr></tbody></table>
+        <div class="nota">${nf(est.jiffis)} jiffis y ${nf(est.bolsas)} bolsas · estacas = jiffis × estacas por jiffi + bolsas × estacas por bolsa.</div>`
+        :'<div class="nota">No entraron lotes a túnel en este mes.</div>'}</div></details>
+    <div class="inv-nota">Inicio del mes (${d1}): ${esc(d.fuente)}. Solo clones élite (sin Apodandra) · 1 contenedor vivo = 1 planta ·
+      Variación = (${d.enCurso?'hoy':'cierre'} − ${d1}) ÷ ${d1} · En desarrollo = 30 cm o más, 7 hojas o más y amarrada.</div>`;
+}
+document.getElementById('inv-mes').addEventListener('change',e=>{ mesInicio=e.target.value; renderInicio(); });
+document.getElementById('inv-pdf').addEventListener('click',()=>abrirInforme(mesInicio||hoyLocal().slice(0,7)));
+document.getElementById('inv-cerrar').addEventListener('click',()=>cerrarMes(mesInicio||hoyLocal().slice(0,7)));
+/* Cerrar o reabrir un mes. Se guarda en la nube en ese momento (una fila por mes). */
+async function cerrarMes(m){
+  if(USE_SHEET && !navigator.onLine){ toast('Necesitas conexión para cerrar o reabrir el mes',true); return; }
+  const ya=(data.cierres||{})[m];
+  if(ya){
+    if(!confirm(`¿Reabrir ${nombreMes(m)}?\n\nSus cifras volverán a calcularse con los registros actuales.`)) return;
+    ultimoPend=Date.now();
+    try{ if(USE_SHEET) await sheet.push('delCierre',{mes:m}); }
+    catch(e){ console.error(e); toast('No se pudo reabrir el mes. Revisa la conexión.',true); return; }
+    delete data.cierres[m]; guardarLocal();
+    logEvent('cierre',null,`Mes reabierto: ${nombreMes(m)}`);
+    renderInicio(); toast(capi(nombreMes(m))+' quedó abierto otra vez'); return;
+  }
+  const d=datosMes(m);
+  const aviso=d.enCurso?`\n\nEl mes todavía no termina: quedará cerrado con las cifras de hoy (${fCorta(d.corte)}).`:'';
+  if(!confirm(`¿Cerrar ${nombreMes(m)}?\n\nEstas cifras quedarán fijas como las oficiales del mes (corte ${fCorta(d.corte)}):\n`+
+    `· Vivero: ${nf(d.totFin)} plantas\n· Campo: ${nf(d.cv)} vivas\n· Estacas clonadas: ${nf(d.est.total)}${aviso}\n\nSi hace falta corregir algo, el mes se puede reabrir.`)) return;
+  const obj={mes:m, corte:d.corte, creado:nowStamp(), origen:'app', bio:d.fin.bio, porClon:d.fin.porClon,
+    campo:d.fin.campo, estacas:d.est, inicio:d.ini, fuenteInicio:d.fuente};
+  ultimoPend=Date.now();
+  try{ if(USE_SHEET) await sheet.push('saveCierre',obj); }
+  catch(e){ console.error(e); toast('No se pudo cerrar el mes. Revisa la conexión.',true); return; }
+  data.cierres=data.cierres||{}; data.cierres[m]=obj; guardarLocal();
+  logEvent('cierre',null,`Mes cerrado: ${nombreMes(m)} (corte ${fmtF(d.corte)}) · vivero ${nf(d.totFin)} plantas · campo ${nf(d.cv)} vivas · ${nf(d.est.total)} estacas clonadas`);
+  renderInicio(); toast(capi(nombreMes(m))+' quedó cerrado');
+}
+/* ── Informe PDF: tres páginas con el estilo de la línea base. Se abre en una ventana
+   aparte y el navegador ofrece "Guardar como PDF". ── */
+function informeHTML(d){
+  const d1=fCorta(d.dia1), mes=nombreMes(d.m), mesM=capi(mes);
+  const corteTxt=d.enCurso?`corte al ${fLarga(d.corte)}`:d.cerrado&&d.ci.origen==='informe'?'línea base':`corte al ${fLarga(d.corte)}`;
+  const gen='Generado el '+fLarga(hoyLocal());
+  const sinBase=d.lotes.filter(id=>{ const a=(d.ini.campo||{})[id]; return !(a&&a.vivas!=null) && num(d.fin.campo[id].vivas)>0; });
+  const tiles=ETAPAS_INV.map(([k,nom])=>`<div class="t"><div class="l">${nom}</div><div class="n">${nf(d.fin.bio[k])}</div>
+      <div class="s">${d.totFin?Math.round(num(d.fin.bio[k])/d.totFin*100):0} % del vivero</div>
+      <div class="v">${d1}: ${nf(d.ini.bio[k])} · <b>${varTxt(d.ini.bio[k],d.fin.bio[k])}</b></div></div>`).join('')+
+    `<div class="t d"><div class="l">Campo</div><div class="n">${nf(d.cv)}</div>
+      <div class="s">${d.lotes.map(id=>esc(id)+': '+nf(d.fin.campo[id].vivas)).join(' · ')}</div>
+      <div class="v">${d.cd!=null?`<b>${nf(d.cd)}</b> en desarrollo`:''}</div></div>`;
+  const notas=[];
+  if(d.enCurso) notas.push(`Mes en curso: cifras al ${fCorta(d.corte)}, todavía sin cerrar.`);
+  else if(d.cerrado && d.ci.origen==='app') notas.push(`Mes cerrado el ${String(d.ci.creado||'').slice(0,8)}.`);
+  if(sinBase.length) notas.push(`${sinBase.length===1?'El lote':'Los lotes'} ${sinBase.join(', ')} no ${sinBase.length===1?'tiene':'tienen'} dato al ${d1}.`);
+  const le=listaEstacas(d);
+  const pie=(n,extra)=>`<div class="fu">Fuente: app Sistema de Propagación Clonal · Solo clones élite (sin Apodandra)${extra||''}</div><div class="np">${gen} · ${n} / 3</div>`;
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8">
+<title>Informe biofábrica ${esc(mes)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@page{size:11in 8.5in;margin:0}
+html,body{margin:0;background:#f5f3ee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:'Inter',system-ui,sans-serif;color:#1f3a2e}
+.barra{position:sticky;top:0;display:flex;gap:12px;align-items:center;padding:10px 18px;background:#1f3a2e;color:#f5f3ee;font-size:14px;z-index:2}
+.barra button{background:#e2a06a;color:#1f3a2e;border:0;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}
+@media print{.barra{display:none}}
+@media screen{.pg{margin:16px auto;box-shadow:0 2px 12px rgba(0,0,0,.12)}}
+.pg{width:11in;height:8.5in;box-sizing:border-box;padding:56px 70px 52px;position:relative;background:#f5f3ee;
+  page-break-after:always;break-after:page;overflow:hidden}
+.pg:last-child{page-break-after:auto;break-after:auto}
+.pg.auto{height:auto;min-height:8.5in;overflow:visible}
+.ey{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#b8622a}
+.ti{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:29px;margin:6px 0 24px}
+.row{display:grid;grid-template-columns:1.2fr 1.3fr 1fr .95fr;gap:16px}
+.t{background:#ece8de;border-radius:10px;padding:19px 20px;height:300px;box-sizing:border-box;display:flex;flex-direction:column}
+.t .l{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:26px;color:#b8622a}
+.t .n{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:64px;line-height:1;margin-top:auto;letter-spacing:-.02em}
+.t .s{font-size:14px;color:#5d6660;margin-top:9px} .t .v{font-size:12.5px;color:#5d6660;margin-top:4px} .t .v b{color:#1f3a2e}
+.t.d{background:#1f3a2e;color:#f5f3ee} .t.d .l{color:#e2a06a} .t.d .s,.t.d .v{color:#cfd6cf} .t.d .v b{color:#f5f3ee}
+.pie{font-size:14.5px;margin-top:22px;line-height:1.5}
+.fu{position:absolute;left:70px;right:290px;bottom:30px;font-size:10.5px;color:#6b6f66;line-height:1.4}
+.np{position:absolute;right:70px;bottom:30px;font-size:10.5px;color:#6b6f66}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:11px;color:#6b6f66;text-align:right;padding:6px 9px;border-bottom:2px solid #d9d3c4;white-space:nowrap}
+td{padding:5px 9px;text-align:right;border-bottom:1px solid #e4dfd3;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+td.z{color:#b9b4a8} td.m{color:#6b6f66} tr.tot td{font-weight:700;border-bottom:none;border-top:2px solid #d9d3c4}
+.two{display:grid;grid-template-columns:1.75fr 1fr;gap:40px}
+.h3{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;margin:0 0 10px}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:58px;line-height:1}
+.sm{font-size:13px;color:#5d6660;margin:5px 0 14px}
+.cols{columns:2;column-gap:28px;font-size:12.5px}
+.cols div{display:flex;justify-content:space-between;border-bottom:1px solid #e4dfd3;padding:4px 0;break-inside:avoid}
+.nota{font-size:11.5px;color:#5d6660;margin-top:12px;line-height:1.45}
+</style></head><body>
+<div class="barra"><button onclick="window.print()">Guardar como PDF</button>
+  <span>En la ventana de impresión, elige “Guardar como PDF” como destino.</span></div>
+<section class="pg"><div class="ey">Informe mensual · biofábrica · ${esc(mes)} · ${esc(corteTxt)}</div>
+  <div class="ti">Plantas vivas por etapa</div><div class="row">${tiles}</div>
+  <div class="pie"><b>Total en vivero: ${nf(d.totFin)} plantas</b> (${d1}: ${nf(d.totIni)} · ${varTxt(d.totIni,d.totFin)}).
+    <b>Estacas clonadas en el mes: ${nf(d.est.total)}.</b> ${notas.join(' ')}</div>
+  ${pie(1,` · 1 contenedor vivo = 1 planta · Variación = (cierre − ${d1}) ÷ ${d1} · Inicio del mes: ${esc(d.fuente)}`)}</section>
+<section class="pg"><div class="ey">Informe mensual · ${esc(mes)}</div><div class="ti">Campo y clonación del mes</div>
+  <div class="two"><div><div class="h3">Plantas en campo por lote</div>${tablaCampo(d)}
+    <div class="nota">Vivas = en desarrollo + vivas sin desarrollo aún. En desarrollo = 30 cm o más, 7 hojas o más y amarrada.
+      Supervivencia = vivas ÷ (vivas + muertas).</div></div>
+  <div><div class="h3">Estacas clonadas en ${esc(MESES[+d.m.slice(5,7)-1])}</div><div class="big">${nf(d.est.total)}</div>
+    <div class="sm">en ${nf(d.est.lotes)} lote${d.est.lotes===1?'':'s'} nuevo${d.est.lotes===1?'':'s'} · ${nf(d.est.jiffis)} jiffis y ${nf(d.est.bolsas)} bolsas</div>
+    <div class="cols">${le.map(r=>`<div><span>${esc(etiqClonInv(r.c))}</span><b>${nf(r.n)}</b></div>`).join('')}</div></div></div>
+  ${pie(2)}</section>
+<section class="pg auto"><div class="ey">Informe mensual · ${esc(mes)}</div><div class="ti" style="margin-bottom:16px">Inventario por clon en biofábrica</div>
+  ${tablaPorClon(d)}<div class="np" style="position:static;text-align:right;margin-top:14px">${gen} · 3 / 3</div></section>
+<script>window.addEventListener('load',function(){var f=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+  f.then(function(){setTimeout(function(){window.print();},400);});});<\/script>
+</body></html>`;
+}
+function abrirInforme(m){
+  const html=informeHTML(datosMes(m));
+  const w=window.open('','_blank');
+  if(!w){ toast('El navegador bloqueó la ventana del informe: permite las ventanas emergentes para esta página',true); return; }
+  w.document.open(); w.document.write(html); w.document.close();
 }
 
 /* ═══════════ VIVERO ═══════════ */
@@ -2440,8 +2880,9 @@ let clonSel=null;
 function leyendaClonesSurco(s){
   const cs=clonesDelSurco(s);
   if(!cs.length) return `<span class="clon-badge">${esc(etiquetaSurco(s))}</span>`;
-  return cs.map(c=>`<span class="clon-badge${clonSel===String(c)?' sel':''}" data-cl="${esc(c)}"
-    title="Tocar para resaltar los puntos del clon ${esc(c)}">Clon ${esc(c)}</span>`).join(' ');
+  /* el clon de semilla (testigo de 6C) va con borde punteado y nombre corto para que quepa */
+  return cs.map(c=>`<span class="clon-badge${esSemilla(c)?' semilla':''}${clonSel===String(c)?' sel':''}" data-cl="${esc(c)}"
+    title="${esSemilla(c)?'Testigo · clon '+esc(c)+'. ':''}Tocar para resaltar los puntos del clon ${esc(c)}">${esSemilla(c)?esc(c):'Clon '+esc(c)}</span>`).join(' ');
 }
 function clonesDelSurco(s){
   const vistos=[];
@@ -3402,10 +3843,12 @@ function abrirPunto(s,p){
   if(!pt){ pt={estado:'viva',fecha:'',sembrada:false,resiembras:0,resiembrasFechas:[],cosechas:[],ensayo:'',grupo:'',nota:'',hist:[]}; data.puntos[pkey(s,p)]=pt; }
   const info=IDX[s]&&IDX[s][p];
   document.getElementById('d-title').textContent=info?('Clon '+info.clon+' · Punto '+info.num):('Posición '+p+' · sin clon');
-  document.getElementById('d-coord').textContent=`Surco ${s} · posición ${p} de ${ptsDe(s)}`;
+  const lt=LOTES_DEF.find(x=>x.id===loteDelSurco(s));
+  document.getElementById('d-coord').textContent=`${lt?lt.nombre+' · ':''}Surco ${surcoVisible(s)} · posición ${p} de ${ptsDe(s)}`;
   document.getElementById('d-head').style.borderLeftColor=cfg.colores[pt.estado]||'var(--accent)';
   document.querySelectorAll('#d-estados button').forEach(b=>b.classList.toggle('sel',b.dataset.e===pt.estado));
   document.getElementById('d-fecha').value=pt.fecha||'';
+  actualizarCondiciones();
   /* las casillas de captura siempre nacen vacías, para no arrastrar el registro anterior */
   ['d-fecha-resiembra','d-fvareta','d-nvareta','d-nestacas','d-ffruto','d-verdes','d-secos'].forEach(k=>{const e=document.getElementById(k); if(e)e.value='';});
   document.getElementById('d-nota').value=pt.nota||'';
@@ -3517,6 +3960,24 @@ document.getElementById('d-estados').addEventListener('click',e=>{
   selEstado=b.dataset.e;
   document.querySelectorAll('#d-estados button').forEach(x=>x.classList.toggle('sel',x===b));
   document.getElementById('d-head').style.borderLeftColor=cfg.colores[selEstado]||'var(--accent)';
+  actualizarCondiciones();
+});
+/* Semáforo (acuerdo del 28/11/2026): verde = en desarrollo = 30 cm o más, 7 hojas o más
+   y amarrada. Para guardar el verde hay que marcar las tres; una muerta lleva su causa. */
+let causaSel='';
+const COND_DES=['d-c30','d-c7','d-cam'];
+function actualizarCondiciones(){
+  const pt=current?data.puntos[pkey(current.s,current.p)]:null, prev=pt?pt.estado:null, nuevo=selEstado||prev;
+  const verC=nuevo==='desarrollo' && prev!=='desarrollo', verM=nuevo==='muerta' && prev!=='muerta';
+  const c=document.getElementById('d-cond'), m=document.getElementById('d-causa');
+  if(!verC) COND_DES.forEach(id=>{ document.getElementById(id).checked=false; });
+  if(!verM){ causaSel=''; document.querySelectorAll('#d-causas [data-causa]').forEach(x=>x.classList.remove('sel')); }
+  c.hidden=!verC; m.hidden=!verM;
+}
+document.getElementById('d-causas').addEventListener('click',e=>{
+  const b=e.target.closest('[data-causa]'); if(!b) return;
+  causaSel=b.dataset.causa;
+  document.querySelectorAll('#d-causas [data-causa]').forEach(x=>x.classList.toggle('sel',x===b));
 });
 document.getElementById('d-siembra').addEventListener('click',()=>{
   if(!current)return;
@@ -3611,6 +4072,12 @@ document.getElementById('d-save').addEventListener('click',()=>{
   if(!current)return;
   const id=pkey(current.s,current.p), pt=data.puntos[id];
   const prev=pt.estado, nuevo=selEstado||pt.estado;
+  if(nuevo==='desarrollo' && prev!=='desarrollo' && !COND_DES.every(k=>document.getElementById(k).checked)){
+    toast('Para pasar a "En desarrollo" marca las tres condiciones: 30 cm o más, 7 hojas o más y amarrada',true); return; }
+  if(nuevo==='muerta' && prev!=='muerta' && !causaSel){
+    toast('Elige de qué murió (si no se sabe, marca "No se sabe")',true); return; }
+  const extra = nuevo==='desarrollo' ? ' (30 cm o más, 7 hojas o más, amarrada)'
+              : nuevo==='muerta' ? ` (causa: ${causaSel})` : '';
   guardarUndo(id);
   pt.estado=nuevo; pt.fecha=document.getElementById('d-fecha').value;
   pt.nota=document.getElementById('d-nota').value.trim();
@@ -3618,8 +4085,8 @@ document.getElementById('d-save').addEventListener('click',()=>{
   pt.grupo=document.getElementById('d-grupo').value.trim();
   pt.hist=pt.hist||[];
   if(nuevo!==prev){
-    pt.hist.unshift({ts:nowStamp(),txt:`Cambio de estado: ${ESTADO_LABEL[prev]} → ${ESTADO_LABEL[nuevo]}`});
-    logEvent(nuevo==='muerta'?'muerte':nuevo==='resem'?'resiembra':'siembra',etiqPunto(current.s,current.p),ESTADO_LABEL[nuevo]);
+    pt.hist.unshift({ts:nowStamp(),txt:`Cambio de estado: ${ESTADO_LABEL[prev]} → ${ESTADO_LABEL[nuevo]}${extra}`});
+    logEvent(nuevo==='muerta'?'muerte':nuevo==='resem'?'resiembra':'siembra',etiqPunto(current.s,current.p),ESTADO_LABEL[nuevo]+extra);
   }
   sucioPunto(id);
   renderStatsCampo(); renderMapa(); renderClonTable(); renderJardin(); renderEnsCampo(); renderLog();
@@ -3798,7 +4265,7 @@ function repEnsayo(e){
   eachPunto((pt,s,p)=>{
     if(pt.ensayo!==e.nombre) return;
     const co=(pt.cosechas||[]).reduce((t,x)=>t+num(x.n),0);
-    det.push([pt.grupo||'Tratamiento','Surco '+s,'Clon '+(clonForPoint(s,p)||'—'),'Punto '+puntoNum(s,p),
+    det.push([pt.grupo||'Tratamiento','Surco '+surcoVisible(s),'Clon '+(clonForPoint(s,p)||'—'),'Punto '+puntoNum(s,p),
       ESTADO_LABEL[pt.estado]||pt.estado, pt.resiembras||0, co||'—', fmtF(pt.fecha), pt.nota||'']);
   });
   det.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
@@ -3916,7 +4383,7 @@ document.getElementById('ec-add').addEventListener('click',async()=>{
   Object.keys(ecSel).forEach(id=>{ const g=ecSel[id], [s,p]=id.split('-').map(Number);
     porGrupo[g]=porGrupo[g]||{}; (porGrupo[g][s]=porGrupo[g][s]||[]).push(p); });
   const txt=Object.keys(porGrupo).map(g=>g+': '+Object.keys(porGrupo[g]).sort((a,b)=>a-b)
-    .map(s=>'S'+s+':'+fmtRango(porGrupo[g][s])).join(' ')).join('\n');
+    .map(s=>'S'+surcoVisible(s)+':'+fmtRango(porGrupo[g][s])).join(' ')).join('\n');
 
   let e;
   if(ecEditando){
@@ -4020,7 +4487,7 @@ function renderSurcoList(){
   el.innerHTML=cfgTmp.surcos.map((su,i)=>{
     const usados=new Set(); (su.asign||[]).forEach(a=>parseRango(a.r).forEach(p=>{if(p>=1&&p<=su.total)usados.add(p);}));
     const libres=(+su.total||0)-usados.size;
-    return `<div class="sbox"><div class="sboxhead"><b>Surco ${su.n}</b>
+    return `<div class="sbox"><div class="sboxhead"><b>${esc(loteDe(su))} · Surco ${surcoVisible(su.n)}</b>
       <span class="sinfo">${su.total} puntos${libres>0?` · ${libres} sin clon`:''}</span><span style="flex:1"></span>
       <input autocomplete="off" type="number" min="0" data-stot="${i}" value="${su.total}" style="width:72px" title="Puntos del surco">
       <button class="btn ghost" data-sdel="${i}">✕</button></div>
@@ -4042,11 +4509,14 @@ function renderSurcoList(){
     cfgTmp.surcos[i].asign.push({clon:'',r:''}); renderSurcoList(); }));
   el.querySelectorAll('[data-sdel]').forEach(b=>b.addEventListener('click',()=>{
     const i=+b.dataset.sdel;
-    if(!confirm('¿Quitar el surco '+cfgTmp.surcos[i].n+'? Los datos de sus puntos se conservan.'))return;
+    if(!confirm('¿Quitar el surco '+surcoVisible(cfgTmp.surcos[i].n)+' de '+loteDe(cfgTmp.surcos[i])+'? Los datos de sus puntos se conservan.'))return;
     cfgTmp.surcos.splice(i,1); renderSurcoList(); }));
 }
 document.getElementById('add-surco').addEventListener('click',()=>{
-  const n=cfgTmp.surcos.length?Math.max(...cfgTmp.surcos.map(s=>s.n))+1:0;
+  /* el surco nuevo se numera dentro del rango de su lote (6A desde 0, 6B desde 100, 6C desde 200) */
+  const base=BASE_LOTE[loteMapa]||0;
+  const delLote=cfgTmp.surcos.filter(s=>loteDe(s)===loteMapa).map(s=>s.n);
+  const n=delLote.length?Math.max(...delLote)+1:base;
   cfgTmp.surcos.push({n,total:25,lote:loteMapa,asign:[{clon:'',r:'1-25'}]}); renderSurcoList(); });
 function renderColorGrid(){
   const et=[['desarrollo','En desarrollo'],['viva','Sembrada'],['resem','Resembrada'],['muerta','Muerta'],['vacia','Sin sembrar']];
@@ -4118,7 +4588,8 @@ function exportar(que){
     :que==='campo'?`Copia de Investigación 6 · ${n} puntos`
     :`Copia completa · ${data.lotes.length} lotes y ${n} puntos`);
 }
-document.getElementById('btn-todas-des').addEventListener('click',()=>{
+/* ya no hay botón para pasar todas a verde: el verde exige las tres condiciones, punto por punto */
+(document.getElementById('btn-todas-des')||document.createElement('button')).addEventListener('click',()=>{
   const ids=Object.keys(data.puntos).filter(id=>data.puntos[id].estado==='viva');
   if(!ids.length){ toast('No quedan plantas en "viva": todas ya están en desarrollo'); return; }
   /* muestra de qué clones son, para que se vea qué se va a cambiar */
@@ -4356,7 +4827,7 @@ function repCampo(tipo){
   if(tipo==='desarrollo'){
     const rows=[]; let n=0;
     eachPunto((pt,s,p)=>{ if(pt.estado!=='desarrollo') return; n++;
-      rows.push(['Surco '+s,'Clon '+(clonForPoint(s,p)||'—'),'Punto '+p,fmtF(pt.fecha),esc(pt.nota||'—')]); });
+      rows.push(['Surco '+surcoVisible(s),'Clon '+(clonForPoint(s,p)||'—'),'Punto '+p,fmtF(pt.fecha),esc(pt.nota||'—')]); });
     return {titulo:'Plantas en desarrollo — ya prendidas',meta,
       kpis:[['En desarrollo',n],['Vivas totales',c.vivas],['% ya prendidas',c.pctDes+'%'],
         ['Falta por confirmar',Math.max(0,c.vivas-n)]],
@@ -4373,12 +4844,12 @@ function repCampo(tipo){
         for(let p=1;p<=ptsDe(s);p++){ const pt=data.puntos[pkey(s,p)]; if(!pt)continue;
           if(pt.estado==='viva'||pt.estado==='desarrollo')vi++;else if(pt.estado==='resem')re++;else if(pt.estado==='muerta')mu++;
           if(esSembrado(pt))se++; (pt.cosechas||[]).forEach(x=>va+=num(x.n)); }
-        const v=vi+re; return ['Surco '+s,detalleSurco(s)||'—',ptsDe(s),se,v,re,mu,va,((v+mu)?Math.round(v/(v+mu)*100):0)+'%']; })}]};
+        const v=vi+re; return ['Surco '+surcoVisible(s),detalleSurco(s)||'—',ptsDe(s),se,v,re,mu,va,((v+mu)?Math.round(v/(v+mu)*100):0)+'%']; })}]};
   if(tipo==='varetas'){
     const rows=[];
     eachPunto((pt,s,p)=>{ const co=pt.cosechas||[]; if(!co.length)return;
       const tot=co.reduce((t,x)=>t+num(x.n),0), u=ultimaCosecha(pt), es=estacasPt(pt);
-      rows.push(['Surco '+s,'Clon '+(clonForPoint(s,p)||'—'),'Punto '+puntoNum(s,p),co.length,tot,
+      rows.push(['Surco '+surcoVisible(s),'Clon '+(clonForPoint(s,p)||'—'),'Punto '+puntoNum(s,p),co.length,tot,
         es>0?es:'—',tot*estVareta(),
         fmtF(u),u?diasDesde(u)+' días':'—',
         co.map(x=>`${fmtF(x.f)}: ${num(x.n)}v${num(x.es)>0?'/'+num(x.es)+'e':''}`).join(' · ')]); });
@@ -4391,14 +4862,14 @@ function repCampo(tipo){
   if(tipo==='muertas'){
     const rows=[];
     eachPunto((pt,s,p)=>{ if(pt.estado!=='muerta')return;
-      rows.push(['Surco '+s,clonForPoint(s,p)?'Clon '+clonForPoint(s,p):'sin clon','Punto '+puntoNum(s,p),pt.ensayo||'',pt.nota||'']); });
+      rows.push(['Surco '+surcoVisible(s),clonForPoint(s,p)?'Clon '+clonForPoint(s,p):'sin clon','Punto '+puntoNum(s,p),pt.ensayo||'',pt.nota||'']); });
     return {titulo:'Plantas muertas — detalle',meta,kpis:[['Total muertas',rows.length]],
       tablas:[{cols:['Surco','Clon','Punto','Ensayo','Nota'],rows}]};
   }
   if(tipo==='resiembras'){
     const rows=[]; let tot=0;
     eachPunto((pt,s,p)=>{ if(!pt.resiembras)return; tot+=pt.resiembras;
-      rows.push(['Surco '+s,'Clon '+(clonForPoint(s,p)||'—'),'Punto '+puntoNum(s,p),pt.resiembras,
+      rows.push(['Surco '+surcoVisible(s),'Clon '+(clonForPoint(s,p)||'—'),'Punto '+puntoNum(s,p),pt.resiembras,
         (pt.resiembrasFechas||[]).map(fmtF).join(' · ')||'—']); });
     return {titulo:'Resiembras — detalle con fechas',meta,
       kpis:[['Puntos resembrados',rows.length],['Resiembras totales',tot]],
