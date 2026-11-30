@@ -2353,8 +2353,11 @@ function estacasMes(m){
   const o={total:0,lotes:0,jiffis:0,bolsas:0,porClon:{}};
   data.lotes.forEach(l=>{
     if(!esElite(l) || String(l.f_tunel||'').slice(0,7)!==m) return;
-    const e=estacasDe(l); o.total+=e; o.lotes++; o.jiffis+=num(l.j_tunel); o.bolsas+=num(l.b_tunel);
+    const e=estacasDe(l), j=num(l.j_tunel), b=num(l.b_tunel);
+    o.total+=e; o.lotes++; o.jiffis+=j; o.bolsas+=b;
     const c=normClon(l.clon); o.porClon[c]=(o.porClon[c]||0)+e;
+    const dt=(o.det=o.det||{})[c]=(o.det||{})[c]||{lotes:0,jiffis:0,bolsas:0,estacas:0};
+    dt.lotes++; dt.jiffis+=j; dt.bolsas+=b; dt.estacas+=e;
   });
   return o;
 }
@@ -2499,18 +2502,70 @@ function informeHTML(d){
   const corteTxt=d.enCurso?`corte al ${fLarga(d.corte)}`:d.cerrado&&d.ci.origen==='informe'?'línea base':`corte al ${fLarga(d.corte)}`;
   const gen='Generado el '+fLarga(hoyLocal());
   const sinBase=d.lotes.filter(id=>{ const a=(d.ini.campo||{})[id]; return !(a&&a.vivas!=null) && num(d.fin.campo[id].vivas)>0; });
-  const tiles=ETAPAS_INV.map(([k,nom])=>`<div class="t"><div class="l">${nom}</div><div class="n">${nf(d.fin.bio[k])}</div>
-      <div class="s">${d.totFin?Math.round(num(d.fin.bio[k])/d.totFin*100):0} % del vivero</div>
-      <div class="v">${d1}: ${nf(d.ini.bio[k])} · <b>${varTxt(d.ini.bio[k],d.fin.bio[k])}</b></div></div>`).join('')+
-    `<div class="t d"><div class="l">Campo</div><div class="n">${nf(d.cv)}</div>
-      <div class="s">${d.lotes.map(id=>esc(id)+': '+nf(d.fin.campo[id].vivas)).join(' · ')}</div>
-      <div class="v">${d.cd!=null?`<b>${nf(d.cd)}</b> en desarrollo`:''}</div></div>`;
-  const notas=[];
-  if(d.enCurso) notas.push(`Mes en curso: cifras al ${fCorta(d.corte)}, todavía sin cerrar.`);
-  else if(d.cerrado && d.ci.origen==='app') notas.push(`Mes cerrado el ${String(d.ci.creado||'').slice(0,8)}.`);
-  if(sinBase.length) notas.push(`${sinBase.length===1?'El lote':'Los lotes'} ${sinBase.join(', ')} no ${sinBase.length===1?'tiene':'tienen'} dato al ${d1}.`);
+  /* ── página 1: los tres datos acordados (30/11/2026) ──
+     1) cuánto había el día 1 en cada etapa, 2) cuánto hay hoy (o al cierre), 3) cuántas estacas
+     iniciaron clonación en el mes; y su comparación */
+  const hoyTxt=d.enCurso?'Hoy '+fCorta(d.corte):'Cierre '+fCorta(d.corte);
+  const dif=(a,b)=>{ if(a==null) return '—'; const x=Math.round(num(b)-num(a)); return (x>0?'+':x<0?'−':'')+nf(Math.abs(x)); };
+  const fila=(nom,a,b,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${nom}</td><td class="m">${a==null?'sin dato':nf(a)}</td>
+      <td><b>${nf(b)}</b></td><td>${dif(a,b)}</td><td>${a==null?'—':varTxt(a,b)}</td></tr>`;
+  const NOMBRE_ETAPA={tunel:'Túnel',ce:'Casa de endurecimiento',polis:'Polisombra'};
+  const iniCampo=id=>{ const a=(d.ini.campo||{})[id]; return a&&a.vivas!=null?num(a.vivas):null; };
+  const conBase=d.lotes.filter(id=>iniCampo(id)!=null);
+  const campoIniTot=conBase.length?conBase.reduce((t,id)=>t+iniCampo(id),0):null;
+  const todosConBase=conBase.length===d.lotes.length;
+  const tablaComp=`<table class="comp"><thead><tr><th>Etapa</th><th>${d1}</th><th>${hoyTxt}</th><th>Cambio</th><th>Variación</th></tr></thead><tbody>
+      <tr class="sec"><td colspan="5">Biofábrica (contenedores vivos)</td></tr>
+      ${ETAPAS_INV.map(([k])=>fila(NOMBRE_ETAPA[k],d.ini.bio[k],d.fin.bio[k])).join('')}
+      ${fila('Total vivero',d.totIni,d.totFin,'tot')}
+      <tr class="sec"><td colspan="5">Campo (plantas vivas)</td></tr>
+      ${d.lotes.map(id=>fila('Lote '+esc(id),iniCampo(id),d.fin.campo[id].vivas)).join('')}
+      <tr class="tot"><td>Total campo</td><td class="m">${campoIniTot==null?'sin dato':nf(campoIniTot)+(todosConBase?'':'*')}</td>
+        <td><b>${nf(d.cv)}</b></td><td>${todosConBase?dif(campoIniTot,d.cv):'—'}</td><td>${todosConBase?varTxt(campoIniTot,d.cv):'—'}</td></tr>
+    </tbody></table>
+    ${todosConBase?'':`<div class="nota">* Sin ${d.lotes.filter(id=>iniCampo(id)==null).join(', ')}, que no tenía${d.lotes.length-conBase.length>1?'n':''} dato al ${d1}.</div>`}`;
+  const est=d.est, cont=num(est.jiffis)+num(est.bolsas);
+  const le1=listaEstacas(d);
+  const cambio=(a,b)=>{ if(a==null) return '<div class="cb">sin dato al '+d1+'</div>';
+    const x=Math.round(num(b)-num(a)); const cl=x>0?'up':x<0?'dn':'';
+    return `<div class="cb ${cl}">${x>0?'▲':x<0?'▼':'='} ${dif(a,b)} · ${varTxt(a,b)}</div>`; };
+  const tarjeta=(nom,a,b,cls,extra)=>`<div class="t2 ${cls||''}"><div class="l">${nom}</div>
+      <div class="n">${nf(b)}</div><div class="hh">${hoyTxt.toLowerCase()}</div>
+      <div class="ia">${d1}: <b>${a==null?'sin dato':nf(a)}</b></div>${cambio(a,b)}${extra||''}</div>`;
+  const tarjetas=ETAPAS_INV.map(([k,corto])=>tarjeta(corto,d.ini.bio[k],d.fin.bio[k])).join('')+
+    tarjeta('Total vivero',d.totIni,d.totFin,'tot');
+  const tCampo=`<div class="t2 campo"><div class="l">Campo · plantas vivas</div>
+      <div class="n">${nf(d.cv)}</div><div class="hh">${hoyTxt.toLowerCase()}</div>
+      <div class="lotes">${d.lotes.map(id=>{ const a=iniCampo(id), b=num(d.fin.campo[id].vivas);
+        return `<div><span>${esc(id)}</span><b>${nf(b)}</b><i>${a==null?'nuevo':d1+': '+nf(a)+' · '+varTxt(a,b)}</i></div>`; }).join('')}</div>
+      ${d.cd!=null?`<div class="ia" style="margin-top:8px"><b>${nf(d.cd)}</b> en desarrollo</div>`:''}</div>`;
+  const tEst=`<div class="t2 est"><div class="l">Estacas que iniciaron clonación en ${esc(MESES[+d.m.slice(5,7)-1])}</div>
+      <div class="fl"><div><div class="n">${nf(est.total)}</div>
+        <div class="ia">${nf(est.lotes)} lote${est.lotes===1?'':'s'} nuevo${est.lotes===1?'':'s'} · ${nf(cont)} contenedores<br>${nf(est.jiffis)} jiffis y ${nf(est.bolsas)} bolsas</div></div>
+      <div class="lc">${le1.map(r=>`<div><span>${esc(etiqClonInv(r.c))}</span><b>${nf(r.n)}</b></div>`).join('')}</div></div></div>`;
+  /* análisis escrito, con los mismos números */
+  const an=[];
+  const etMax=ETAPAS_INV.map(([k])=>k).filter(k=>num(d.ini.bio[k])>0).sort((x,y)=>(num(d.fin.bio[y])/num(d.ini.bio[y]))-(num(d.fin.bio[x])/num(d.ini.bio[x])))[0];
+  an.push(`<b>Vivero:</b> pasó de ${nf(d.totIni)} a ${nf(d.totFin)} plantas (${varTxt(d.totIni,d.totFin)}).`+
+    (etMax?` La etapa que más creció fue ${NOMBRE_ETAPA[etMax].toLowerCase()}: de ${nf(d.ini.bio[etMax])} a ${nf(d.fin.bio[etMax])} (${varTxt(d.ini.bio[etMax],d.fin.bio[etMax])}).`:''));
+  if(est.lotes){
+    const salen=Math.round(num(d.ini.bio.tunel)+cont-num(d.fin.bio.tunel));
+    an.push(`<b>Túnel:</b> el ${d1} había ${nf(d.ini.bio.tunel)} contenedores y en el mes entraron ${nf(cont)} nuevos (${nf(est.total)} estacas); ${d.enCurso?'hoy':'al cierre'} hay ${nf(d.fin.bio.tunel)}.`+
+      (salen>0?` Los otros ${nf(salen)} salieron de túnel: pasaron a casa de endurecimiento o se perdieron.`:''));
+  }
+  if(conBase.length){
+    const fc=conBase.reduce((t,id)=>t+num(d.fin.campo[id].vivas),0);
+    an.push(`<b>Campo:</b> en ${conBase.length===1?'el lote':'los lotes'} ${conBase.join(' y ')}, que se pueden comparar, las plantas vivas pasaron de ${nf(campoIniTot)} a ${nf(fc)} (${varTxt(campoIniTot,fc)}).`+
+      (todosConBase?'':` ${d.lotes.filter(id=>iniCampo(id)==null).map(id=>`El ${esc(id)} entra este mes con ${nf(d.fin.campo[id].vivas)} vivas.`).join(' ')}`)+
+      (d.cd!=null?` En total hay ${nf(d.cd)} plantas en desarrollo.`:''));
+  }
+  if(le1.length) an.push(`<b>Clonación:</b> ${le1.length===1?'el clon':'los clones'} con más estacas ${le1.length===1?'fue':'fueron'} `+
+    le1.slice(0,3).map(r=>(r.c==='I6'?'sin número (I6)':'el '+r.c)+' ('+nf(r.n)+')').join(', ').replace(/, ([^,]*)$/,' y $1')+'.');
+  else an.push('<b>Clonación:</b> no entraron lotes a túnel en el mes.');
+  if(d.enCurso) an.push(`Mes en curso: cifras al ${fCorta(d.corte)}, todavía sin cerrar.`);
+  else if(d.cerrado && d.ci.origen==='app') an.push(`Mes cerrado el ${String(d.ci.creado||'').slice(0,8)}.`);
   const le=listaEstacas(d);
-  const pie=(n,extra)=>`<div class="fu">Fuente: app Sistema de Propagación Clonal · Solo clones élite (sin Apodandra)${extra||''}</div><div class="np">${gen} · ${n} / 3</div>`;
+  const pie=(n,extra)=>`<div class="fu">Fuente: app Sistema de Propagación Clonal · Solo clones élite (sin Apodandra)${extra||''}</div><div class="np">${gen} · ${n} / 2</div>`;
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <title>Informe biofábrica ${esc(mes)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2549,24 +2604,65 @@ td.z{color:#b9b4a8} td.m{color:#6b6f66} tr.tot td{font-weight:700;border-bottom:
 .cols{columns:2;column-gap:28px;font-size:12.5px}
 .cols div{display:flex;justify-content:space-between;border-bottom:1px solid #e4dfd3;padding:4px 0;break-inside:avoid}
 .nota{font-size:11.5px;color:#5d6660;margin-top:12px;line-height:1.45}
+.p1{display:grid;grid-template-columns:1.55fr 1fr;gap:30px;align-items:start}
+table.comp{font-size:14px} table.comp th{font-size:12px} table.comp td{padding:6px 10px}
+table.comp tr.sec td{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:#b8622a;border-bottom:none;padding-top:12px}
+table.comp tr.tot td{border-top:2px solid #d9d3c4}
+.clon{background:#1f3a2e;color:#f5f3ee;border-radius:10px;padding:18px 20px}
+.clon .l{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px;color:#e2a06a}
+.clon .n{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:54px;line-height:1;margin:8px 0 4px}
+.clon .s{font-size:12.5px;color:#cfd6cf;margin-bottom:12px}
+.clon .lc{columns:2;column-gap:18px;font-size:12px}
+.clon .lc div{display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.12);padding:3px 0;break-inside:avoid}
+.an{margin-top:18px;font-size:12.8px;line-height:1.5} .an div{margin-bottom:5px}
+.r1{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.r2{display:grid;grid-template-columns:1fr 1.45fr;gap:14px;margin-top:14px}
+.t2{background:#ece8de;border-radius:10px;padding:15px 18px;box-sizing:border-box}
+.t2 .l{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:19px;color:#b8622a;line-height:1.15}
+.t2 .n{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:54px;line-height:1;margin-top:12px;letter-spacing:-.02em}
+.t2 .hh{font-size:11.5px;color:#6b6f66;margin-top:3px}
+.t2 .ia{font-size:13px;color:#5d6660;margin-top:10px} .t2 .ia b{color:#1f3a2e}
+.t2 .cb{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15.5px;margin-top:5px;color:#5d6660}
+.t2 .cb.up{color:#2f6b3e} .t2 .cb.dn{color:#b8622a}
+.t2.tot{background:#e3dccb}
+.t2.campo,.t2.est{background:#1f3a2e;color:#f5f3ee}
+.t2.campo .l,.t2.est .l{color:#e2a06a} .t2.campo .hh{color:#a9b7ac}
+.t2.campo .ia,.t2.est .ia{color:#cfd6cf} .t2.campo .ia b{color:#f5f3ee}
+.t2 .lotes{margin-top:10px;font-size:12.5px}
+.t2 .lotes div{display:grid;grid-template-columns:34px 52px 1fr;align-items:baseline;border-bottom:1px solid rgba(255,255,255,.12);padding:3px 0}
+.t2 .lotes span{color:#e2a06a;font-weight:600} .t2 .lotes b{font-size:15px} .t2 .lotes i{font-style:normal;color:#cfd6cf;font-size:11.5px}
+.t2.est .fl{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:start}
+.t2.est .n{font-size:64px}
+.t2.est .lc{columns:2;column-gap:18px;font-size:12px;margin-top:12px}
+.t2.est .lc div{display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.12);padding:3px 0;break-inside:avoid}
+.e2{display:grid;grid-template-columns:300px 1fr;gap:30px;align-items:start}
+.e2t{min-height:300px}
+.barras .br{display:grid;grid-template-columns:120px 1fr 64px 62px;align-items:center;gap:12px;padding:5px 0;border-bottom:1px solid #e4dfd3;font-size:14px}
+.barras .c{font-weight:600} .barras .bar{height:16px;background:#ece8de;border-radius:4px;overflow:hidden}
+.barras .bar i{display:block;height:100%;background:#1f3a2e;border-radius:4px}
+.barras b{font-family:'Space Grotesk',sans-serif;font-size:17px;text-align:right} .barras .lt{font-size:11.5px;color:#6b6f66}
+
 </style></head><body>
 <div class="barra"><button onclick="window.print()">Guardar como PDF</button>
   <span>En la ventana de impresión, elige “Guardar como PDF” como destino.</span></div>
-<section class="pg"><div class="ey">Informe mensual · biofábrica · ${esc(mes)} · ${esc(corteTxt)}</div>
-  <div class="ti">Plantas vivas por etapa</div><div class="row">${tiles}</div>
-  <div class="pie"><b>Total en vivero: ${nf(d.totFin)} plantas</b> (${d1}: ${nf(d.totIni)} · ${varTxt(d.totIni,d.totFin)}).
-    <b>Estacas clonadas en el mes: ${nf(d.est.total)}.</b> ${notas.join(' ')}</div>
-  ${pie(1,` · 1 contenedor vivo = 1 planta · Variación = (cierre − ${d1}) ÷ ${d1} · Inicio del mes: ${esc(d.fuente)}`)}</section>
-<section class="pg"><div class="ey">Informe mensual · ${esc(mes)}</div><div class="ti">Campo y clonación del mes</div>
-  <div class="two"><div><div class="h3">Plantas en campo por lote</div>${tablaCampo(d)}
-    <div class="nota">Vivas = en desarrollo + vivas sin desarrollo aún. En desarrollo = 30 cm o más, 7 hojas o más y amarrada.
-      Supervivencia = vivas ÷ (vivas + muertas).</div></div>
-  <div><div class="h3">Estacas clonadas en ${esc(MESES[+d.m.slice(5,7)-1])}</div><div class="big">${nf(d.est.total)}</div>
-    <div class="sm">en ${nf(d.est.lotes)} lote${d.est.lotes===1?'':'s'} nuevo${d.est.lotes===1?'':'s'} · ${nf(d.est.jiffis)} jiffis y ${nf(d.est.bolsas)} bolsas</div>
-    <div class="cols">${le.map(r=>`<div><span>${esc(etiqClonInv(r.c))}</span><b>${nf(r.n)}</b></div>`).join('')}</div></div></div>
-  ${pie(2)}</section>
-<section class="pg auto"><div class="ey">Informe mensual · ${esc(mes)}</div><div class="ti" style="margin-bottom:16px">Inventario por clon en biofábrica</div>
-  ${tablaPorClon(d)}<div class="np" style="position:static;text-align:right;margin-top:14px">${gen} · 3 / 3</div></section>
+<section class="pg"><div class="ey">Informe mensual · biofábrica y campo · ${esc(mes)} · ${esc(corteTxt)}</div>
+  <div class="ti" style="margin-bottom:16px">Inventario del mes y clonación</div>
+  <div class="r1">${tarjetas}</div>
+  <div class="r2">${tCampo}${tEst}</div>
+  <div class="an" style="margin-top:12px;font-size:11.8px;line-height:1.42">${an.filter(x=>!/^Mes (en curso|cerrado)/.test(x)).map(x=>`<div style="margin-bottom:3px">${x}</div>`).join('')}</div>
+  ${pie(1,` · Biofábrica: 1 contenedor vivo = 1 planta · Campo: plantas vivas · Variación = (${d.enCurso?'hoy':'cierre'} − ${d1}) ÷ ${d1} · Inicio del mes: ${esc(d.fuente)}`)}</section>
+<section class="pg"><div class="ey">Informe mensual · ${esc(mes)} · ${esc(corteTxt)}</div>
+  <div class="ti" style="margin-bottom:18px">Estacas clonadas en ${esc(MESES[+d.m.slice(5,7)-1])}</div>
+  <div class="e2">
+    <div class="t2 est e2t"><div class="l">Estacas que iniciaron clonación</div>
+      <div class="n" style="font-size:78px;margin-top:18px">${nf(est.total)}</div>
+      <div class="ia" style="font-size:14px;margin-top:14px">${nf(est.lotes)} lote${est.lotes===1?'':'s'} nuevo${est.lotes===1?'':'s'} en túnel<br>${nf(cont)} contenedores: ${nf(est.jiffis)} jiffis y ${nf(est.bolsas)} bolsas</div></div>
+    <div class="barras">${le.length?le.map(r=>{ const x=(est.det||{})[r.c]||{}; const mx=le[0].n||1;
+        return `<div class="br"><span class="c">${esc(etiqClonInv(r.c))}</span><span class="bar"><i style="width:${Math.max(2,r.n/mx*100).toFixed(1)}%"></i></span>
+          <b>${nf(r.n)}</b><span class="lt">${x.lotes?nf(x.lotes)+' lote'+(x.lotes===1?'':'s'):''}</span></div>`; }).join('')
+      :'<div class="nota">No entraron lotes a túnel en este mes.</div>'}</div>
+  </div>
+  ${pie(2,' · Estacas = jiffis × estacas por jiffi + bolsas × estacas por bolsa, según cada lote')}</section>
 <script>window.addEventListener('load',function(){var f=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
   f.then(function(){setTimeout(function(){window.print();},400);});});<\/script>
 </body></html>`;
